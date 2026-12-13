@@ -63,16 +63,24 @@ jobs:
       - name: Publish self-contained win-x64 application
         shell: pwsh
         run: dotnet publish $env:WINDOWS_PROJECT --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output publish
-      - name: Verify expected executable and build installer
+      - name: Verify published executable
         shell: pwsh
         run: |
+          Get-ChildItem publish -Force | Format-Table Name, Length
           if (!(Test-Path publish/START-LOOK.exe)) { throw 'Expected publish/START-LOOK.exe. Set the native project AssemblyName to START-LOOK.' }
+      - name: Set release metadata
+        shell: pwsh
+        run: |
           $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } elseif ('${{ inputs.tag_name }}') { '${{ inputs.tag_name }}' } else { "build-$($env:GITHUB_SHA.Substring(0,7))" }
           $version = $tag.TrimStart('v')
-          & makensis "/DAPP_VERSION=$version" installer/START-LOOK.nsi
-          if ($LASTEXITCODE -ne 0) { throw 'NSIS packaging failed.' }
           "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
           "RELEASE_VERSION=$version" >> $env:GITHUB_ENV
+      - name: Build NSIS installer
+        shell: pwsh
+        run: |
+          & makensis "/DAPP_VERSION=$env:RELEASE_VERSION" installer/START-LOOK.nsi
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS packaging failed.' }
+          if (!(Test-Path START-LOOK-Setup.exe)) { throw 'NSIS did not create START-LOOK-Setup.exe.' }
       - name: Sign executable and installer when a trusted certificate is configured
         shell: pwsh
         env:
