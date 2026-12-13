@@ -98,6 +98,7 @@ internal static class ExplorerSelection
             ReleaseComObject(windows);
             ReleaseComObject(shell);
         }
+        return null;
     }
 
     private static void ReleaseComObject(object? value)
