@@ -78,8 +78,14 @@ jobs:
       - name: Build NSIS installer
         shell: pwsh
         run: |
-          & makensis "/DAPP_VERSION=$env:RELEASE_VERSION" installer/START-LOOK.nsi
-          if ($LASTEXITCODE -ne 0) { throw 'NSIS packaging failed.' }
+          $compilerOutput = & makensis /V4 "/DAPP_VERSION=$env:RELEASE_VERSION" installer/START-LOOK.nsi 2>&1
+          $compilerExitCode = $LASTEXITCODE
+          $compilerOutput | ForEach-Object { Write-Host $_ }
+          if ($compilerExitCode -ne 0) {
+            $details = ($compilerOutput -join ' | ').Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+            Write-Output "::error title=NSIS compiler output::$details"
+            throw "NSIS packaging failed with exit code $compilerExitCode."
+          }
           if (!(Test-Path START-LOOK-Setup.exe)) { throw 'NSIS did not create START-LOOK-Setup.exe.' }
       - name: Sign executable and installer when a trusted certificate is configured
         shell: pwsh
