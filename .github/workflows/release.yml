@@ -51,7 +51,10 @@ jobs:
           }
       - name: Install NSIS and ImageMagick
         shell: pwsh
-        run: choco install nsis imagemagick --no-progress -y
+        run: |
+          choco install nsis imagemagick --no-progress -y
+          $nsisPath = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'NSIS'
+          if (Test-Path $nsisPath) { Add-Content -Path $env:GITHUB_PATH -Value $nsisPath }
       - name: Generate Windows icons and installer artwork
         shell: pwsh
         run: |
@@ -80,7 +83,9 @@ jobs:
         run: |
           $ErrorActionPreference = 'Continue'
           $PSNativeCommandUseErrorActionPreference = $false
-          $compilerOutput = & makensis /V4 "/DAPP_VERSION=$env:RELEASE_VERSION" installer/START-LOOK.nsi 2>&1
+          $nsisCompiler = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'NSIS\makensis.exe'
+          if (!(Test-Path $nsisCompiler)) { $nsisCompiler = (Get-Command makensis.exe -ErrorAction Stop).Source }
+          $compilerOutput = & $nsisCompiler /V4 "/DAPP_VERSION=$env:RELEASE_VERSION" installer/START-LOOK.nsi 2>&1
           $compilerExitCode = $LASTEXITCODE
           $compilerOutput | ForEach-Object { Write-Host $_ }
           if ($compilerExitCode -ne 0) {
