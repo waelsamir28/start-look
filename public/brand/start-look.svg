@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse"><stop stop-color="#101a32"/><stop offset="1" stop-color="#080d18"/></linearGradient>
+    <linearGradient id="accent" x1="91" y1="85" x2="418" y2="424" gradientUnits="userSpaceOnUse"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+    <linearGradient id="glass" x1="157" y1="125" x2="340" y2="326" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
+  </defs>
+  <rect x="20" y="20" width="472" height="472" rx="132" fill="url(#bg)"/>
+  <rect x="21" y="21" width="470" height="470" rx="131" stroke="url(#accent)" stroke-opacity=".45" stroke-width="2"/>
+  <circle cx="227" cy="224" r="119" fill="url(#glass)" stroke="url(#accent)" stroke-width="24"/>
+  <path d="m199 164 100 60-100 60V164Z" fill="url(#accent)"/>
+  <path d="m314 312 92 92" stroke="url(#accent)" stroke-width="35" stroke-linecap="round"/>
+  <circle cx="227" cy="224" r="82" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
+</svg>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>START-LOOK</AssemblyName>
+    <RootNamespace>StartLook</RootNamespace>
+    <ApplicationIcon>..\public\brand\start-look.ico</ApplicationIcon>
+    <Version>3.0.0</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseAppHost>true</UseAppHost>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\public\brand\start-look.png" Link="Assets\start-look.png" />
+  </ItemGroup>
+</Project>

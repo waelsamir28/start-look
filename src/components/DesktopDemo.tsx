@@ -300,7 +300,7 @@ export default function DesktopDemo() {
             <div className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/40 px-2 py-1.5 backdrop-blur-md">
               <AppLogo size={16} />
               <div>
-                <p className="text-[8px] font-bold text-white/85">FAST LOOK</p>
+                <p className="text-[8px] font-bold text-white/85">START LOOK</p>
                 <p className="flex items-center gap-1 text-[7px] text-emerald-300/90">
                   <span className={cn("h-1 w-1 rounded-full", service === "running" ? "animate-pulse-soft bg-emerald-400" : "bg-amber-400")} />
                   {service === "running" ? tr("البرنامج مفتوح", "App window open") : tr("البرنامج مغلق — الخدمة تعمل", "App closed — service running")}
@@ -378,7 +378,7 @@ export default function DesktopDemo() {
             </div>
             <div className="flex items-center justify-between border-t border-white/10 px-2 py-1 text-[6.5px] text-white/35">
               <span>{tr("٩ عناصر — ١ محدد", "9 items — 1 selected")}</span>
-              <span className="flex items-center gap-1"><Icon name="tray" size={7} /> FAST LOOK</span>
+              <span className="flex items-center gap-1"><Icon name="tray" size={7} /> START LOOK</span>
             </div>
           </div>
 
@@ -427,7 +427,7 @@ export default function DesktopDemo() {
                   notify(
                     service === "running"
                       ? tr("أُغلق البرنامج — المعاينة العائمة تستمر بالعمل", "App closed — the floating preview keeps working")
-                      : tr("أُعيد فتح FAST LOOK من الصينية", "FAST LOOK restored from the tray"),
+                      : tr("أُعيد فتح START LOOK من الصينية", "START LOOK restored from the tray"),
                   );
                 }}
                 className="rounded border border-white/15 bg-white/5 px-1.5 py-1 text-[7.5px] font-semibold text-white/65 transition hover:text-white"

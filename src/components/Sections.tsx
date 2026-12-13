@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "../store";
 import { cn } from "../utils/cn";
 import { AppLogo, Icon, WindowsLogo, type IconName } from "./icons";
@@ -51,7 +51,7 @@ export function Features() {
       <div className="mx-auto max-w-6xl">
         <div className="max-w-2xl" data-reveal>
           <span className="pill">
-            <Icon name="sparkles" size={12} className="text-accent-text" /> {tr("لماذا FAST LOOK؟", "Why FAST LOOK?")}
+            <Icon name="sparkles" size={12} className="text-accent-text" /> {tr("لماذا START LOOK؟", "Why START LOOK?")}
           </span>
           <h2 className="mt-4 text-3xl font-extrabold leading-[1.3] text-ink sm:text-[40px]">
             {tr("خارج البرنامج.", "Outside the app.")}
@@ -60,8 +60,8 @@ export function Features() {
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-7 text-muted sm:text-[15px]">
             {tr(
-              "FAST LOOK ليس عارضًا داخل نافذة برنامج؛ إنه خدمة خلفية تظهر لك ملفك في نافذة عائمة أنيقة فوق أي تطبيق، وتختفي بضغطة واحدة.",
-              "FAST LOOK is not a viewer buried inside an app window. It is a background service that surfaces your file in an elegant floating window above any app, then disappears.",
+              "START LOOK ليس عارضًا داخل نافذة برنامج؛ إنه خدمة خلفية تظهر لك ملفك في نافذة عائمة أنيقة فوق أي تطبيق، وتختفي بضغطة واحدة.",
+              "START LOOK is not a viewer buried inside an app window. It is a background service that surfaces your file in an elegant floating window above any app, then disappears.",
             )}
           </p>
         </div>
@@ -302,45 +302,41 @@ export function Formats() {
 }
 
 export function DownloadFaq() {
-  const { tr, notify } = useApp();
-  const [arch, setArch] = useState<"x64" | "arm64">("x64");
-  const [state, setState] = useState<"idle" | "preparing" | "done">("idle");
-  const [copied, setCopied] = useState(false);
+  const { tr } = useApp();
+  const [release, setRelease] = useState<{ tag_name: string; html_url: string; body: string; assets: { name: string; browser_download_url: string }[] } | null>(null);
+  const [releaseStatus, setReleaseStatus] = useState<"checking" | "ready" | "missing" | "error">("checking");
   const [faq, setFaq] = useState(0);
 
-  const download = () => {
-    setState("preparing");
-    window.setTimeout(() => {
-      const content = `FAST LOOK 3.0.0 (${arch})\nInstant floating file previewer for Windows.\n\nThis is an interactive product page. The full Setup.exe package is not attached to this demo.\nSet preview key: Space\nWindow styles: Glass, Minimal, Neon, Paper, Matte black\n\nhttps://alg.studio/fastlook\n`;
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `FAST-LOOK-3.0.0-${arch}-readme.txt`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      setState("done");
-      notify(tr("تم تنزيل ملف التعريف", "Release notes downloaded"));
-      window.setTimeout(() => setState("idle"), 3200);
-    }, 800);
-  };
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("https://api.github.com/repos/waelsamir28/start-look/releases/latest", {
+      headers: { Accept: "application/vnd.github+json" },
+      signal: controller.signal,
+    }).then(async (response) => {
+      if (response.status === 404) {
+        setReleaseStatus("missing");
+        return;
+      }
+      if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
+      const latest = await response.json();
+      setRelease(latest);
+      setReleaseStatus("ready");
+    }).catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setReleaseStatus("error");
+    });
+    return () => controller.abort();
+  }, []);
 
-  const copyHash = async () => {
-    try {
-      await navigator.clipboard.writeText("9f3c2b8e41a75d60c9e8f2a1b7d43e6c9a81f5d2c4b7e930af16d8c25b71a6f4");
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      /* ignore */
-    }
+  const download = () => {
+    const setup = release?.assets.find((asset) => asset.name === "START-LOOK-Setup.exe");
+    window.location.assign(setup?.browser_download_url ?? release?.html_url ?? "https://github.com/waelsamir28/start-look/releases");
   };
 
   const faqs = [
     {
       q: tr("هل المعاينة تظهر داخل البرنامج؟", "Does the preview appear inside the app?"),
-      a: tr("لا. النافذة العائمة مستقلة ودائمًا فوق كل شيء. يمكنك إغلاق نافذة FAST LOOK بالكامل وتبقى المعاينة تعمل عند الضغط على أي ملف لأن خدمة الالتقاط تسجّل نفسها في شريط المهام.", "No. The floating window is separate and always on top. You can close the FAST LOOK window entirely and previews still work because the capture service lives in the system tray."),
+      a: tr("لا. النافذة العائمة مستقلة ودائمًا فوق كل شيء. يمكنك إغلاق نافذة START LOOK بالكامل وتبقى المعاينة تعمل عند الضغط على أي ملف لأن خدمة الالتقاط تسجّل نفسها في شريط المهام.", "No. The floating window is separate and always on top. You can close the START LOOK window entirely and previews still work because the capture service lives in the system tray."),
     },
     {
       q: tr("ماذا يحدث عند إغلاق النافذة؟", "What happens when I close the window?"),
@@ -372,7 +368,7 @@ export function DownloadFaq() {
             <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
               <div>
                 <span className="pill pill-accent">
-                  <WindowsLogo size={11} /> {tr("الإصدار 3.0.0", "Version 3.0.0")}
+                  <WindowsLogo size={11} /> {release ? `${tr("أحدث إصدار", "Latest release")} ${release.tag_name}` : tr("إصدارات START LOOK", "START LOOK releases")}
                 </span>
                 <h2 className="mt-4 text-[30px] font-extrabold leading-[1.28] text-ink sm:text-[40px]">
                   {tr("ثبّتها مرة.", "Install once.")}
@@ -383,50 +379,34 @@ export function DownloadFaq() {
                   {tr("تثبيت لا يستغرق دقيقة، بلا صلاحيات مسؤول. تعمل في الخلفية وتظهر لك النافذة العائمة عند الحاجة فقط.", "Install in under a minute with no admin rights. It lives quietly in the background and only surfaces the floating window when you need it.")}
                 </p>
 
-                <div className="mt-5 flex gap-1.5">
-                  {([
-                    { id: "x64", label: "Intel / AMD (x64)", tag: tr("موصى به", "Recommended") },
-                    { id: "arm64", label: "ARM64", tag: "Surface" },
-                  ] as const).map((option) => (
-                    <button
-                      key={option.id}
-                      type="button"
-                      onClick={() => setArch(option.id)}
-                      className={cn("flex-1 rounded-xl border px-3 py-2 text-right transition sm:flex-none sm:min-w-[152px]", arch === option.id ? "border-accent-line bg-accent-soft" : "border-line bg-elevated/40 hover:border-line-strong")}
-                    >
-                      <p className="flex items-center justify-between gap-1 text-[10px] font-semibold text-ink">
-                        {option.label} {arch === option.id && <Icon name="checkCircle" size={10} className="text-accent" />}
-                      </p>
-                      <p className="mt-0.5 text-[8.5px] text-faint">{option.tag}</p>
-                    </button>
-                  ))}
+                <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-line bg-elevated/40 px-3 py-2 text-[10px] text-muted">
+                  <WindowsLogo size={13} /> Windows 10 / 11 · x64
                 </div>
 
                 <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
                   <button type="button" onClick={download} className="btn btn-primary group !h-[52px] !rounded-xl !px-5 !text-[13px]">
                     <WindowsLogo size={16} />
                     <span className="flex flex-col items-start leading-tight">
-                      <span>{state === "preparing" ? tr("جارٍ التحضير…", "Preparing…") : state === "done" ? tr("تم التنزيل", "Downloaded") : tr("تحميل لويندوز", "Download for Windows")}</span>
-                      <span className="font-mono text-[8px] font-medium opacity-70">3.0.0 · {arch} · 12.4 MB</span>
+                      <span>{releaseStatus === "checking" ? tr("جارٍ فحص الإصدارات…", "Checking releases…") : tr("تنزيل إصدار ويندوز", "Get Windows release")}</span>
+                      <span className="font-mono text-[8px] font-medium opacity-70">{release?.tag_name ?? "GitHub Releases"} · x64</span>
                     </span>
-                    <Icon name={state === "done" ? "check" : "download"} size={15} className="mr-1" />
+                    <Icon name="download" size={15} className="mr-1" />
                   </button>
                   <a href="#demo" className="btn btn-ghost !h-[52px] !rounded-xl !px-4 !text-[12px]">
                     <Icon name="eye" size={14} /> {tr("تجربة بدون تثبيت", "Try without installing")}
                   </a>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[9.5px] text-faint">
-                  <span className="flex items-center gap-1"><Icon name="shield" size={11} className="text-accent" /> {tr("موقّع رقميًا", "Digitally signed")}</span>
-                  <span className="flex items-center gap-1"><Icon name="checkCircle" size={11} className="text-accent" /> {tr("إلغاء تثبيت نظيف", "Clean uninstall")}</span>
-                  <span className="flex items-center gap-1"><Icon name="tray" size={11} className="text-accent" /> {tr("بدء مع ويندوز", "Starts with Windows")}</span>
-                </div>
-
-                <button type="button" onClick={copyHash} className="mt-3 flex w-full max-w-md items-center gap-2 rounded-lg border border-line bg-elevated/40 px-2.5 py-1.5 text-left transition hover:border-line-strong">
-                  <span className="flex-none font-mono text-[8px] uppercase text-faint">SHA-256</span>
-                  <span className="min-w-0 flex-1 truncate font-mono text-[8px] text-muted" dir="ltr">9f3c2b8e41a75d60c9e8f2a1b7d43e6c9a81f5d2c4b7e930af16d8c25b71a6f4</span>
-                  <Icon name={copied ? "check" : "copy"} size={10} className={copied ? "text-accent" : "text-faint"} />
-                </button>
+                <p className="mt-3 max-w-md text-[9.5px] leading-5 text-faint" role="status" aria-live="polite">
+                  {releaseStatus === "checking" && tr("يتم التحقق من أحدث إصدار على GitHub…", "Checking GitHub for the latest release…")}
+                  {releaseStatus === "ready" && release && (release.assets.some((asset) => asset.name === "START-LOOK-Setup.exe")
+                    ? tr(`الإصدار ${release.tag_name} جاهز للتنزيل.`, `Version ${release.tag_name} is ready to download.`)
+                    : tr(`الإصدار ${release.tag_name} منشور، لكن ملف المثبّت غير مرفق بعد.`, `Release ${release.tag_name} is published, but its installer asset is not attached yet.`))}
+                  {releaseStatus === "missing" && tr("لم يُنشر مثبّت بعد. افتح صفحة الإصدارات لمعرفة المستجدات.", "No installer has been released yet. Visit Releases for updates.")}
+                  {releaseStatus === "error" && tr("تعذر الاتصال بـ GitHub الآن. يمكنك فتح صفحة الإصدارات مباشرة.", "Could not reach GitHub right now. You can open the releases page directly.")}
+                  {release?.body?.trim() && <span className="mt-1 block line-clamp-2">{release.body.replace(/[`*_#>\[\]]/g, "").trim().slice(0, 220)}</span>}
+                  {release?.assets.some((asset) => asset.name === "SHA256SUMS.txt") && <a className="ms-1 underline text-accent-text" href={release.assets.find((asset) => asset.name === "SHA256SUMS.txt")?.browser_download_url} target="_blank" rel="noreferrer">SHA-256</a>}
+                </p>
               </div>
 
               <div className="glass-soft rounded-2xl p-4">

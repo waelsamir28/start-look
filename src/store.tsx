@@ -240,7 +240,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [notify]);
 
   const exportSettings = useCallback(() => {
-    const payload = { app: "FAST LOOK", version: "3.0.0", exportedAt: new Date().toISOString(), settings };
+    const payload = { app: "START LOOK", version: "3.0.0", exportedAt: new Date().toISOString(), settings };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

@@ -77,7 +77,7 @@ export default function Hero() {
           <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <a href="#download" className="btn btn-primary group !h-[52px] !rounded-xl !px-6 !text-[14px]">
               <WindowsLogo size={16} />
-              {tr("تحميل FAST LOOK مجانًا", "Download FAST LOOK free")}
+              {tr("تحميل START LOOK مجانًا", "Download START LOOK free")}
               <Icon name="download" size={15} className="transition-transform group-hover:translate-y-0.5" />
             </a>
             <a href="#demo" className="btn btn-secondary group !h-[52px] !rounded-xl !px-5 !text-[13.5px]">
@@ -203,7 +203,7 @@ export default function Hero() {
             <div className="absolute left-3 top-4 z-10 flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/45 px-2 py-1.5 backdrop-blur-md">
               <AppLogo size={16} />
               <div>
-                <p className="text-[8px] font-bold text-white/85">FAST LOOK</p>
+                <p className="text-[8px] font-bold text-white/85">START LOOK</p>
                 <p className="text-[7px] text-emerald-300/90">{tr("شغال في الصينية", "Running in tray")}</p>
               </div>
             </div>

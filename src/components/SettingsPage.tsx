@@ -98,7 +98,7 @@ export default function SettingsPage() {
   ];
 
   const report = [
-    "FAST LOOK — Diagnostic report",
+    "START LOOK — Diagnostic report",
     `Generated: ${new Date().toISOString()}`,
     `App: 3.0.0 (build 2026.03.1) · Windows 11 24H2 · x64`,
     `Window style: ${settings.winStyle} · Opacity: ${settings.opacity}% · Pinned: ${settings.pinDefault}`,
@@ -192,7 +192,7 @@ export default function SettingsPage() {
           <div className="flex h-10 items-center justify-between gap-3 border-b border-line bg-elevated/40 px-3">
             <div className="flex min-w-0 items-center gap-2">
               <AppLogo size={20} />
-              <span className="truncate text-[11px] font-semibold text-ink">FAST LOOK — {tr("الإعدادات", "Settings")}</span>
+              <span className="truncate text-[11px] font-semibold text-ink">START LOOK — {tr("الإعدادات", "Settings")}</span>
               <span className="hidden text-[9.5px] text-faint sm:inline">v3.0.0</span>
             </div>
             <div className="flex items-center gap-0.5">
@@ -533,7 +533,7 @@ export default function SettingsPage() {
                 {tab === "integration" && (
                   <div className="grid gap-3 xl:grid-cols-2">
                     <Card>
-                      <SectionHead icon="power" title={tr("التشغيل مع ويندوز", "Start with Windows")} desc={tr("سجّل FAST LOOK في بدء التشغيل ليبقى جاهزًا بعد كل تسجيل دخول.", "Register FAST LOOK at startup so it is ready after every sign-in.")} />
+                      <SectionHead icon="power" title={tr("التشغيل مع ويندوز", "Start with Windows")} desc={tr("سجّل START LOOK في بدء التشغيل ليبقى جاهزًا بعد كل تسجيل دخول.", "Register START LOOK at startup so it is ready after every sign-in.")} />
                       <Row title={tr("التشغيل التلقائي (Startup)", "Run at startup")} desc={tr("يُسجَّل في HKCU\\...\\Run للمستخدم الحالي", "Registered under HKCU\\...\\Run for this user")}>
                         <Toggle on={settings.startup} onChange={() => update({ startup: !settings.startup })} label="startup" />
                       </Row>
@@ -546,7 +546,7 @@ export default function SettingsPage() {
                           <Icon name="lock" size={9} className="text-accent" />
                         </p>
                         <p dir="ltr" className="mt-1 font-mono text-[8px] leading-4 text-muted">
-                          "FASTLOOK" = "C:\Users\ALG\AppData\Local\FAST LOOK\FastLook.exe" --tray --silent
+                          "FASTLOOK" = "C:\Users\ALG\AppData\Local\START LOOK\FastLook.exe" --tray --silent
                         </p>
                       </div>
                     </Card>
@@ -694,7 +694,7 @@ export default function SettingsPage() {
                       <div className="flex items-center gap-2.5">
                         <AppLogo size={42} />
                         <div>
-                          <p className="text-[14px] font-extrabold leading-none text-ink">FAST LOOK</p>
+                          <p className="text-[14px] font-extrabold leading-none text-ink">START LOOK</p>
                           <p className="mt-1 text-[8.5px] text-faint">{tr("معاينة عائمة فورية لويندوز", "Instant floating preview for Windows")}</p>
                         </div>
                       </div>

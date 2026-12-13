@@ -307,16 +307,18 @@ export function AppLogo({ size = 38, className }: { size?: number; className?: s
       style={{
         width: size,
         height: size,
-        background: "linear-gradient(145deg, color-mix(in srgb, var(--accent) 88%, white 12%), var(--accent))",
-        boxShadow: "0 8px 22px -10px color-mix(in srgb, var(--accent) 80%, transparent)",
+        background: "linear-gradient(145deg, #38bdf8, #6366f1)",
+        boxShadow: "0 8px 22px -10px rgba(56, 189, 248, .72)",
       }}
     >
       <span
         className="absolute inset-0 opacity-30"
         style={{ background: "linear-gradient(160deg, rgba(255,255,255,.85), transparent 55%)" }}
       />
-      <svg viewBox="0 0 24 24" width={size * 0.58} height={size * 0.58} fill="none" className="relative">
-        <path d="M9.5 3.5h5l-.7 4.8 4.2-3 1.9 4.2-4.2 1.5 4.6 2-2.1 3.6-3.9-2.8.3 5.2H9.9l-.4-5.2-3.8 2.7-2.1-3.6 4.4-2-4-1.6 2-4 3.9 2.7-.4-4.5Z" fill="currentColor" opacity="0.94" />
+      <svg viewBox="0 0 24 24" width={size * 0.68} height={size * 0.68} fill="none" className="relative" aria-hidden="true">
+        <circle cx="10.2" cy="10.2" r="6.4" stroke="white" strokeWidth="1.8" />
+        <path d="m8.9 7.8 4 2.4-4 2.4V7.8Z" fill="white" />
+        <path d="m15 15 4.2 4.2" stroke="white" strokeWidth="2" strokeLinecap="round" />
       </svg>
     </span>
   );
