@@ -4,7 +4,7 @@
 
 The Windows project at `windows-app/START-LOOK.csproj` is a real .NET 8 WPF desktop release companion. It includes a Windows system-tray icon, latest GitHub release lookup, release notes, and an installer download flow that verifies `SHA256SUMS.txt` before asking the user to launch setup. The NSIS package supports per-user installation, optional desktop and startup shortcuts, Add/Remove Programs registration, and clean uninstall.
 
-**Scope limitation:** the original Explorer file-preview engine is not present in this source checkout. The desktop companion does not implement shell hooks or claim to preview files. Its UI states this limitation explicitly. Add the real preview engine to this project before advertising the complete preview functionality.
+The Windows app installs a low-level Space-key hook that only acts while File Explorer is foreground. It reads the selected item through Windows Shell automation and opens a topmost floating preview. Built-in handlers cover common raster images, bounded-size text/code files, PDF and web documents through WebView2, Windows-supported audio/video through MediaElement, folder listings, ZIP/CBZ listings, and DOCX text extraction. Unsupported formats show file metadata and an Open file action rather than pretending to render their contents. PDF/web preview requires the Microsoft Edge WebView2 Runtime; media support depends on Windows codecs.
 
 ## Release process
 
