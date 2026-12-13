@@ -56,7 +56,7 @@ export default function Header() {
       )}
     >
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <a href="#overview" className="flex flex-none items-center gap-2.5" aria-label="FAST LOOK">
+        <a href="#overview" className="flex flex-none items-center gap-2.5" aria-label="START LOOK">
           <AppLogo size={34} />
           <span className="flex flex-col leading-none">
             <span className="flex items-baseline gap-1">
@@ -150,7 +150,7 @@ export default function Header() {
               onClick={() => setMenuOpen(false)}
               className="flex flex-[1.4] items-center justify-center gap-1.5 rounded-lg bg-accent-soft px-3 py-2.5 text-[12px] font-bold text-accent-text"
             >
-              {tr("تحميل FAST LOOK", "Download FAST LOOK")}
+              {tr("تحميل START LOOK", "Download START LOOK")}
               <Icon name="download" size={14} />
             </a>
           </div>

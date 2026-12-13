@@ -73,7 +73,7 @@ export async function buildPreviewPng(file: DemoFile, accent = "#2dd4bf"): Promi
   ctx.fillText(file.name, 1096, 112);
   ctx.fillStyle = "#96a3b6";
   ctx.font = "500 18px Cairo, sans-serif";
-  ctx.fillText(`${file.ext} · ${file.size} · FAST LOOK preview`, 1096, 136);
+  ctx.fillText(`${file.ext} · ${file.size} · START LOOK preview`, 1096, 136);
 
   let imageDrawn = false;
   if (file.image && !file.image.startsWith("blob:")) {
@@ -108,7 +108,7 @@ export async function buildPreviewPng(file: DemoFile, accent = "#2dd4bf"): Promi
   ctx.fillStyle = "#eef4fb";
   ctx.font = "800 22px Cairo, sans-serif";
   ctx.textAlign = "right";
-  ctx.fillText("FAST LOOK", 1114, 616);
+  ctx.fillText("START LOOK", 1114, 616);
   ctx.fillStyle = "#7d8ea3";
   ctx.font = "500 16px Cairo, sans-serif";
   ctx.fillText(`${file.meta.join(" · ")}  |  previewed in ${file.type === "video" ? "41" : "38"} ms`, 800, 616);
@@ -150,5 +150,5 @@ export async function copyPreviewPng(file: DemoFile, accent: string): Promise<Co
 }
 
 export function settingsToJson(settings: unknown) {
-  return JSON.stringify({ app: "FAST LOOK", version: "3.0.0", exportedAt: new Date().toISOString(), settings }, null, 2);
+  return JSON.stringify({ app: "START LOOK", version: "3.0.0", exportedAt: new Date().toISOString(), settings }, null, 2);
 }

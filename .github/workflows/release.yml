@@ -1,0 +1,161 @@
+name: Windows release
+
+on:
+  push:
+    branches: ["arena/4d402e09-start-look"]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Release tag (required only when Publish release is enabled)
+        required: false
+        type: string
+      publish_release:
+        description: Publish a public GitHub Release instead of a temporary build artifact
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: windows-latest
+    env:
+      WINDOWS_PROJECT: windows-app/START-LOOK.csproj
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Require native Windows application project
+        shell: pwsh
+        run: |
+          if (!(Test-Path $env:WINDOWS_PROJECT)) {
+            throw "Cannot package a Windows installer: $env:WINDOWS_PROJECT is not present. This repository currently contains the React/Vite product website, not the native .NET/WPF application. Add the actual Windows application project at that path before tagging a release; the workflow intentionally refuses to publish a website or placeholder binary as the installer."
+          }
+      - name: Install NSIS and ImageMagick
+        shell: pwsh
+        run: |
+          choco install nsis imagemagick --no-progress -y
+          $nsisPath = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'NSIS'
+          if (Test-Path $nsisPath) { Add-Content -Path $env:GITHUB_PATH -Value $nsisPath }
+      - name: Generate Windows icons and installer artwork
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installer/assets | Out-Null
+          $magick = (Get-Command magick).Source
+          & $magick public/brand/start-look.png -resize 256x256 installer/assets/icon-256.png
+          & $magick public/brand/start-look.png -background '#0b1220' -alpha remove -alpha off -resize 110x110 -gravity center -extent 164x314 installer/assets/installer.bmp
+          & $magick installer/assets/icon-256.png -define icon:auto-resize=256,48,32,16 installer/assets/start-look.ico
+      - name: Publish self-contained win-x64 application
+        shell: pwsh
+        run: dotnet publish $env:WINDOWS_PROJECT --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output publish
+      - name: Verify published executable
+        shell: pwsh
+        run: |
+          Get-ChildItem publish -Force | Format-Table Name, Length
+          if (!(Test-Path publish/START-LOOK.exe)) { throw 'Expected publish/START-LOOK.exe. Set the native project AssemblyName to START-LOOK.' }
+      - name: Set release metadata
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } elseif ('${{ inputs.tag_name }}') { '${{ inputs.tag_name }}' } else { "build-$($env:GITHUB_SHA.Substring(0,7))" }
+          $version = $tag.TrimStart('v')
+          "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+          "RELEASE_VERSION=$version" >> $env:GITHUB_ENV
+      - name: Build NSIS installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $nsisCompiler = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'NSIS\makensis.exe'
+          if (!(Test-Path $nsisCompiler)) { $nsisCompiler = (Get-Command makensis.exe -ErrorAction Stop).Source }
+          $compilerOutput = & $nsisCompiler /V4 "/DAPP_VERSION=$env:RELEASE_VERSION" installer/START-LOOK.nsi 2>&1
+          $compilerExitCode = $LASTEXITCODE
+          $compilerOutput | ForEach-Object { Write-Host $_ }
+          if ($compilerExitCode -ne 0) {
+            $details = ($compilerOutput -join ' | ').Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+            Write-Output "::error title=NSIS compiler output::$details"
+            throw "NSIS packaging failed with exit code $compilerExitCode."
+          }
+          if (!(Test-Path START-LOOK-Setup.exe)) { throw 'NSIS did not create START-LOOK-Setup.exe.' }
+      - name: Sign executable and installer when a trusted certificate is configured
+        shell: pwsh
+        env:
+          WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+          WINDOWS_PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+        run: |
+          if ($env:WINDOWS_PFX_BASE64 -and $env:WINDOWS_PFX_PASSWORD) {
+            $pfx = Join-Path $env:RUNNER_TEMP 'codesign.pfx'
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_PFX_BASE64))
+            $signtool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Filter signtool.exe -Recurse | Where-Object { $_.FullName -match '\\x64\\signtool.exe$' } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+            if (!$signtool) { throw 'Windows SDK signtool.exe was not found.' }
+            & $signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $pfx /p $env:WINDOWS_PFX_PASSWORD publish/START-LOOK.exe
+            if ($LASTEXITCODE -ne 0) { throw 'Signing the application failed.' }
+            & $signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $pfx /p $env:WINDOWS_PFX_PASSWORD START-LOOK-Setup.exe
+            if ($LASTEXITCODE -ne 0) { throw 'Signing the installer failed.' }
+            Remove-Item $pfx -Force
+          } else {
+            Write-Warning 'Signing skipped: configure WINDOWS_PFX_BASE64 and WINDOWS_PFX_PASSWORD in repository Actions secrets. A self-signed certificate is intentionally not substituted because it is not trusted by Windows SmartScreen.'
+          }
+      - name: Create checksum and release notes
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash START-LOOK-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  START-LOOK-Setup.exe" | Set-Content -Encoding ascii SHA256SUMS.txt
+          $previousTag = git tag --sort=-version:refname | Where-Object { $_ -ne $env:RELEASE_TAG } | Select-Object -First 1
+          if ($previousTag) { $changesUrl = "https://github.com/${{ github.repository }}/compare/$previousTag...$env:RELEASE_TAG" }
+          else { $changesUrl = "https://github.com/${{ github.repository }}/commits/$env:RELEASE_TAG" }
+          @"
+          # START LOOK $env:RELEASE_TAG
+
+          Built on $([DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss')) UTC.
+
+          ## What's new
+          See the changes included in this tag: $changesUrl
+
+          ## Install
+          Download and run **START-LOOK-Setup.exe** on Windows 10 or Windows 11 (x64). The installer supports a per-user install, optional desktop shortcut, optional run-at-sign-in, and clean uninstall from Windows Settings > Apps.
+
+          ## SHA-256
+          ````
+          $hash  START-LOOK-Setup.exe
+          ````
+          "@ | Set-Content -Encoding utf8 RELEASE_NOTES.md
+      - name: Upload Windows installer build artifact
+        if: (github.event_name == 'push' && github.ref_type == 'branch') || (github.event_name == 'workflow_dispatch' && !inputs.publish_release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: START-LOOK-Windows-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            START-LOOK-Setup.exe
+            SHA256SUMS.txt
+            RELEASE_NOTES.md
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
+        with:
+          tag_name: ${{ inputs.tag_name || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: START LOOK ${{ inputs.tag_name || github.ref_name }}
+          body_path: RELEASE_NOTES.md
+          generate_release_notes: true
+          files: |
+            START-LOOK-Setup.exe
+            SHA256SUMS.txt
+          fail_on_unmatched_files: true
