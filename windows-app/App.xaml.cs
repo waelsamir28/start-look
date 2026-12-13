@@ -9,6 +9,8 @@ public partial class App : WpfApplication
 {
     private Forms.NotifyIcon? _trayIcon;
     private MainWindow? _mainWindow;
+    private PreviewWindow? _previewWindow;
+    private ExplorerSpaceHook? _spaceHook;
     private bool _exiting;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -32,6 +34,7 @@ public partial class App : WpfApplication
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => ExitApplication());
         _trayIcon.DoubleClick += (_, _) => ShowMainWindow();
+        _spaceHook = new ExplorerSpaceHook(Dispatcher, ShowPreviewFile);
 
         if (e.Args.Contains("--tray", StringComparer.OrdinalIgnoreCase))
         {
@@ -47,9 +50,25 @@ public partial class App : WpfApplication
         _mainWindow.Activate();
     }
 
+    private void ShowPreviewFile(string path)
+    {
+        if (!File.Exists(path) && !Directory.Exists(path)) return;
+        if (_previewWindow is null)
+        {
+            _previewWindow = new PreviewWindow();
+            _previewWindow.Closed += (_, _) => _previewWindow = null;
+        }
+        if (!_previewWindow.IsVisible) _previewWindow.Show();
+        _previewWindow.Activate();
+        _ = _previewWindow.LoadPathAsync(path);
+    }
+
     public void ExitApplication()
     {
         _exiting = true;
+        _spaceHook?.Dispose();
+        _spaceHook = null;
+        _previewWindow?.Close();
         _trayIcon?.Dispose();
         Shutdown();
     }
@@ -58,6 +77,7 @@ public partial class App : WpfApplication
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _spaceHook?.Dispose();
         _trayIcon?.Dispose();
         base.OnExit(e);
     }
