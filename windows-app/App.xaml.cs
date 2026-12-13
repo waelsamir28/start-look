@@ -15,26 +15,27 @@ public partial class App : WpfApplication
     {
         base.OnStartup(e);
         _mainWindow = WpfApplication.Current.MainWindow as StartLook.MainWindow;
+        var menu = new Forms.ContextMenuStrip();
         _trayIcon = new Forms.NotifyIcon
         {
             Text = "START LOOK",
             Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!) ?? SystemIcons.Application,
             Visible = true,
-            ContextMenuStrip = new Forms.ContextMenuStrip()
+            ContextMenuStrip = menu
         };
-        _trayIcon.ContextMenuStrip.Items.Add("Open START LOOK", null, (_, _) => ShowMainWindow());
-        _trayIcon.ContextMenuStrip.Items.Add("Check for updates", null, (_, _) =>
+        menu.Items.Add("Open START LOOK", null, (_, _) => ShowMainWindow());
+        menu.Items.Add("Check for updates", null, (_, _) =>
         {
             ShowMainWindow();
             _mainWindow?.CheckForUpdatesFromTray();
         });
-        _trayIcon.ContextMenuStrip.Items.Add(new Forms.ToolStripSeparator());
-        _trayIcon.ContextMenuStrip.Items.Add("Exit", null, (_, _) => ExitApplication());
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add("Exit", null, (_, _) => ExitApplication());
         _trayIcon.DoubleClick += (_, _) => ShowMainWindow();
 
         if (e.Args.Contains("--tray", StringComparer.OrdinalIgnoreCase))
         {
-            _mainWindow.Hide();
+            _mainWindow?.Hide();
         }
     }
 

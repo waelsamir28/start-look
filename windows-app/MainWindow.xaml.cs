@@ -5,6 +5,8 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Windows;
+using WpfApplication = System.Windows.Application;
+using WpfMessageBox = System.Windows.MessageBox;
 
 namespace StartLook;
 
@@ -132,7 +134,7 @@ public partial class MainWindow : Window
             if (!CryptographicOperations.FixedTimeEquals(Convert.FromHexString(expectedHash), Convert.FromHexString(actualHash)))
                 throw new CryptographicException("The installer checksum does not match. The file will not be opened.");
 
-            var choice = MessageBox.Show(
+            var choice = WpfMessageBox.Show(
                 $"The installer passed its SHA-256 integrity check.\n\nRelease: {_release.Tag}\nSHA-256: {actualHash}\n\nOpen the installer now? Windows may ask you to confirm installation.",
                 "Verified START LOOK installer",
                 MessageBoxButton.YesNo,
@@ -150,7 +152,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             StatusText.Text = $"Download or verification failed. The installer was not opened. {ex.Message}";
-            MessageBox.Show(StatusText.Text, "Could not verify installer", MessageBoxButton.OK, MessageBoxImage.Warning);
+            WpfMessageBox.Show(StatusText.Text, "Could not verify installer", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
@@ -189,7 +191,7 @@ public partial class MainWindow : Window
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        if ((Application.Current as App)?.IsExiting == true) return;
+        if ((WpfApplication.Current as App)?.IsExiting == true) return;
         e.Cancel = true;
         Hide();
     }
