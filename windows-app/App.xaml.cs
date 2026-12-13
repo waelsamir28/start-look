@@ -1,10 +1,11 @@
 using System.Drawing;
 using System.Windows;
 using Forms = System.Windows.Forms;
+using WpfApplication = System.Windows.Application;
 
 namespace StartLook;
 
-public partial class App : Application
+public partial class App : WpfApplication
 {
     private Forms.NotifyIcon? _trayIcon;
     private MainWindow? _mainWindow;
@@ -13,7 +14,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        _mainWindow = Application.Current.MainWindow as StartLook.MainWindow;
+        _mainWindow = WpfApplication.Current.MainWindow as StartLook.MainWindow;
         _trayIcon = new Forms.NotifyIcon
         {
             Text = "START LOOK",
