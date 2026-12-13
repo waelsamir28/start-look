@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="FAST LOOK — أداة المعاينة العائمة الفورية لويندوز. اضغط مسافة على أي ملف ليظهر في نافذة عائمة مستقلة دائمًا فوق كل النوافذ. تعمل في الخلفية مع خمسة ستايلات وشفافية كاملة."
+    />
+    <meta name="theme-color" content="#070c13" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <title>FAST LOOK — معاينة عائمة فورية لأي ملف على ويندوز</title>
+    <script>
+      try {
+        const raw = localStorage.getItem("fastlook.settings.v2");
+        const stored = raw ? JSON.parse(raw) : null;
+        const mode = stored && stored.themeMode ? stored.themeMode : "dark";
+        const dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.classList.toggle("light", !dark);
+        const lang = stored && stored.lang ? stored.lang : "ar";
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        if (stored && stored.accent) document.documentElement.style.setProperty("--accent", stored.accent);
+        if (stored && stored.reduceMotion) document.documentElement.classList.add("reduce-motion");
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
