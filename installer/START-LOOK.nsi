@@ -4,7 +4,7 @@ Name "START LOOK"
 !ifndef APP_VERSION
   !define APP_VERSION "0.0.0"
 !endif
-OutFile "START-LOOK-Setup.exe"
+OutFile "..\START-LOOK-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\START LOOK"
 InstallDirRegKey HKCU "Software\START LOOK" "InstallDir"
 RequestExecutionLevel user
@@ -37,7 +37,7 @@ ShowUnInstDetails show
 Section "START LOOK application (required)" SEC_APP
   SectionIn RO
   SetOutPath "$INSTDIR"
-  File /r "publish\*.*"
+  File /r "..\publish\*.*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\START LOOK" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\START LOOK" "DisplayName" "START LOOK"

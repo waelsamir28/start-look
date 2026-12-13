@@ -58,11 +58,11 @@ jobs:
       - name: Generate Windows icons and installer artwork
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force assets | Out-Null
+          New-Item -ItemType Directory -Force installer/assets | Out-Null
           $magick = (Get-Command magick).Source
-          & $magick public/brand/start-look.png -resize 256x256 assets/icon-256.png
-          & $magick public/brand/start-look.png -background '#0b1220' -alpha remove -alpha off -resize 110x110 -gravity center -extent 164x314 assets/installer.bmp
-          & $magick assets/icon-256.png -define icon:auto-resize=256,48,32,16 assets/start-look.ico
+          & $magick public/brand/start-look.png -resize 256x256 installer/assets/icon-256.png
+          & $magick public/brand/start-look.png -background '#0b1220' -alpha remove -alpha off -resize 110x110 -gravity center -extent 164x314 installer/assets/installer.bmp
+          & $magick installer/assets/icon-256.png -define icon:auto-resize=256,48,32,16 installer/assets/start-look.ico
       - name: Publish self-contained win-x64 application
         shell: pwsh
         run: dotnet publish $env:WINDOWS_PROJECT --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output publish
