@@ -143,7 +143,7 @@ jobs:
         with:
           name: START-LOOK-Windows-${{ github.sha }}
           if-no-files-found: error
-          files: |
+          path: |
             START-LOOK-Setup.exe
             SHA256SUMS.txt
             RELEASE_NOTES.md
