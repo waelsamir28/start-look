@@ -32,11 +32,8 @@ ShowUnInstDetails show
 !insertmacro MUI_UNPAGE_FINISH
 !insertmacro MUI_LANGUAGE "English"
 
-; Windows 11 rounds the installer window when supported. Older Windows safely ignores this.
-Function .onInit
-  System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 33, *i 2, i 4) i .r0'
-FunctionEnd
-
+; Windows 11 applies rounded corners to top-level installer windows through DWM.
+; Avoid forcing a non-client region so the installer follows the user's Windows appearance settings.
 Section "START LOOK application (required)" SEC_APP
   SectionIn RO
   SetOutPath "$INSTDIR"
