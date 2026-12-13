@@ -78,6 +78,8 @@ jobs:
       - name: Build NSIS installer
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Continue'
+          $PSNativeCommandUseErrorActionPreference = $false
           $compilerOutput = & makensis /V4 "/DAPP_VERSION=$env:RELEASE_VERSION" installer/START-LOOK.nsi 2>&1
           $compilerExitCode = $LASTEXITCODE
           $compilerOutput | ForEach-Object { Write-Host $_ }
